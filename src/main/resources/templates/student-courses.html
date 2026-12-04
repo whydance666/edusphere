@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Мои курсы')}"></head>
+<body class="app-body">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar('my-courses')}"></aside>
+    <main class="app-main">
+        <div class="app-top"><h1 class="page-title h2 mb-0">Мои курсы</h1></div>
+        <div th:replace="~{fragments/header :: alerts}"></div>
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-4" th:each="e : ${courses}">
+                <div th:replace="~{fragments/course-card :: enrolled(${e})}"></div>
+            </div>
+        </div>
+        <div class="card-soft p-5 text-center text-muted" th:if="${#lists.isEmpty(courses)}">
+            Вы пока не записаны ни на один курс. <a th:href="@{/courses}">Выбрать курс</a>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

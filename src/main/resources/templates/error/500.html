@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Что-то пошло не так')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-5">
+    <div class="card-soft p-5 text-center mx-auto" style="max-width:600px">
+        <div class="display-1 fw-bold text-primary">500</div>
+        <h1 class="h3 page-title">Что-то пошло не так</h1>
+        <p class="text-muted">На сервере произошла ошибка. Мы уже записали её в журнал — попробуйте позже.</p>
+        <a class="btn btn-primary" th:href="@{/}"><i class="bi bi-house"></i> На главную</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Онлайн-платформа обучения')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-4">
+    <div th:replace="~{fragments/header :: alerts}"></div>
+
+    <section class="hero mb-5">
+        <div class="position-relative" style="z-index:1">
+            <h1 class="mb-3">EduSphere — учитесь в удобном темпе</h1>
+            <p class="lead mb-4">Онлайн-платформа, где преподаватели создают курсы с уроками и домашними заданиями,
+                а студенты учатся, отправляют работы и получают оценки с комментариями.</p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a class="btn btn-light btn-lg text-primary fw-semibold" th:href="@{/courses}"><i class="bi bi-grid"></i> Смотреть каталог</a>
+                <a class="btn btn-outline-light btn-lg" th:href="@{/register}" sec:authorize="isAnonymous()">Регистрация</a>
+                <a class="btn btn-outline-light btn-lg" th:href="@{/login}" sec:authorize="isAnonymous()">Войти</a>
+                <a class="btn btn-outline-light btn-lg" th:href="@{/dashboard}" sec:authorize="isAuthenticated()">Личный кабинет</a>
+            </div>
+            <div class="d-flex flex-wrap gap-3">
+                <div class="stat-pill"><div class="fs-4 fw-bold" th:text="${stats.publishedCourses}">0</div><div class="small">курсов</div></div>
+                <div class="stat-pill"><div class="fs-4 fw-bold" th:text="${stats.students}">0</div><div class="small">студентов</div></div>
+                <div class="stat-pill"><div class="fs-4 fw-bold" th:text="${stats.teachers}">0</div><div class="small">преподавателей</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <h2 class="h4 page-title mb-0">Популярные курсы</h2>
+            <a th:href="@{/courses}">Все курсы <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="c : ${popularCourses}">
+                <div th:replace="~{fragments/course-card :: card(${c})}"></div>
+            </div>
+            <div class="col-12" th:if="${#lists.isEmpty(popularCourses)}">
+                <div class="card-soft p-4 text-center text-muted">Пока нет опубликованных курсов.</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <h2 class="h4 page-title mb-3">Преимущества обучения</h2>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3"><div class="card-soft feature-card"><div class="feature-icon"><i class="bi bi-journal-richtext"></i></div><h3 class="h6 fw-bold">Структурированные уроки</h3><p class="small text-muted mb-0">Курс разбит на последовательные текстовые уроки с удобной навигацией.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="card-soft feature-card"><div class="feature-icon"><i class="bi bi-pencil-square"></i></div><h3 class="h6 fw-bold">Домашние задания</h3><p class="small text-muted mb-0">Отправляйте ответы онлайн и редактируйте их до начала проверки.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="card-soft feature-card"><div class="feature-icon"><i class="bi bi-chat-square-text"></i></div><h3 class="h6 fw-bold">Обратная связь</h3><p class="small text-muted mb-0">Оценки и комментарии преподавателей помогают видеть свои ошибки.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="card-soft feature-card"><div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div><h3 class="h6 fw-bold">Личный прогресс</h3><p class="small text-muted mb-0">Отслеживайте завершённые уроки и общий процент прохождения.</p></div></div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

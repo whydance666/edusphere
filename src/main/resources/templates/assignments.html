@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Задания курса')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-4">
+    <div th:replace="~{fragments/header :: alerts}"></div>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.title}">Курс</a></li>
+        <li class="breadcrumb-item active">Задания</li>
+    </ol></nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="page-title h3 mb-0">Домашние задания</h1>
+        <a class="btn btn-primary" sec:authorize="hasRole('TEACHER')" th:href="@{/teacher/courses/{id}/assignments/new(id=${course.id})}"><i class="bi bi-plus-lg"></i> Создать задание</a>
+    </div>
+
+    <div class="card-soft table-card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>Задание</th><th>Срок</th><th>Макс. балл</th>
+                    <th sec:authorize="hasRole('STUDENT')">Статус</th>
+                    <th sec:authorize="hasRole('STUDENT')">Оценка</th>
+                    <th sec:authorize="!hasRole('STUDENT')">Сдано</th>
+                    <th sec:authorize="!hasRole('STUDENT')">На проверке</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td class="fw-semibold"><a th:href="@{/assignments/{id}(id=${r.assignment.id})}" th:text="${r.assignment.title}">Задание</a></td>
+                    <td>
+                        <span class="text-muted" th:if="${r.assignment.deadline == null}">—</span>
+                        <span th:if="${r.assignment.deadline != null}" th:text="${#temporals.format(r.assignment.deadline, 'dd.MM.yyyy HH:mm')}"></span>
+                    </td>
+                    <td th:text="${r.assignment.maxScore}">100</td>
+                    <td sec:authorize="hasRole('STUDENT')"><span class="badge" th:classappend="${r.status.badgeClass}" th:text="${r.status.displayName}">Статус</span></td>
+                    <td sec:authorize="hasRole('STUDENT')">
+                        <span th:if="${r.submission != null and r.submission.score != null}" th:text="${r.submission.score} + ' / ' + ${r.assignment.maxScore}"></span>
+                        <span class="text-muted" th:unless="${r.submission != null and r.submission.score != null}">—</span>
+                    </td>
+                    <td sec:authorize="!hasRole('STUDENT')" th:text="${r.submissionCount}">0</td>
+                    <td sec:authorize="!hasRole('STUDENT')"><span class="badge rounded-pill" th:classappend="${r.pendingCount > 0} ? 'bg-danger' : 'bg-secondary'" th:text="${r.pendingCount}">0</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/assignments/{id}(id=${r.assignment.id})}">Открыть</a>
+                        <a class="btn btn-sm btn-primary" sec:authorize="hasRole('TEACHER')" th:href="@{/teacher/assignments/{id}/submissions(id=${r.assignment.id})}">Работы</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="p-4 text-center text-muted" th:if="${#lists.isEmpty(rows)}">В этом курсе пока нет заданий.</div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Карточка курса для каталога и главной (c — CourseCard) -->
+<div th:fragment="card(c)" class="card-soft course-card h-100 d-flex flex-column">
+    <div class="course-cover" th:classappend="'cover-' + ${c.id % 5}">
+        <span class="chip" th:text="${c.category}">Категория</span>
+        <i class="bi bi-journal-code"></i>
+    </div>
+    <div class="p-3 d-flex flex-column flex-grow-1">
+        <h3 class="h6 fw-bold mb-1" th:text="${c.title}">Название</h3>
+        <div class="small text-muted mb-2"><i class="bi bi-person-circle"></i> <span th:text="${c.teacherName}">Преподаватель</span></div>
+        <p class="small text-muted flex-grow-1" th:text="${#strings.abbreviate(c.description, 110)}">Описание</p>
+        <div class="d-flex justify-content-between small text-muted mb-3">
+            <span><i class="bi bi-collection"></i> <span th:text="${c.lessonCount}">0</span> ур.</span>
+            <span><i class="bi bi-people"></i> <span th:text="${c.studentCount}">0</span> студ.</span>
+        </div>
+        <a class="btn btn-primary btn-sm w-100" th:href="@{/courses/{id}(id=${c.id})}">Подробнее</a>
+    </div>
+</div>
+
+<!-- Карточка записанного курса с прогрессом (e — EnrolledCourse) -->
+<div th:fragment="enrolled(e)" class="card-soft course-card h-100 d-flex flex-column">
+    <div class="course-cover sm" th:classappend="'cover-' + ${e.course.id % 5}">
+        <span class="chip" th:text="${e.percent == 100} ? 'Завершён' : 'В процессе'">Статус</span>
+        <i class="bi bi-journal-code"></i>
+    </div>
+    <div class="p-3 d-flex flex-column flex-grow-1">
+        <h3 class="h6 fw-bold mb-1" th:text="${e.course.title}">Название</h3>
+        <div class="small text-muted mb-3"><i class="bi bi-person-circle"></i> <span th:text="${e.course.teacher.fullName}">Преподаватель</span></div>
+        <div class="mt-auto">
+            <div class="d-flex justify-content-between small text-muted mb-1">
+                <span><span th:text="${e.completedLessons}">0</span> из <span th:text="${e.totalLessons}">0</span> уроков</span>
+                <span class="fw-semibold" th:text="${e.percent} + '%'">0%</span>
+            </div>
+            <div class="progress mb-3"><div class="progress-bar" role="progressbar" th:style="'width:' + ${e.percent} + '%'"></div></div>
+            <a class="btn btn-primary btn-sm w-100" th:href="@{/courses/{id}(id=${e.course.id})}">Продолжить обучение</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

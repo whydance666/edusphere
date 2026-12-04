@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- Боковая панель кабинета: пункты зависят от роли -->
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <a class="brand text-decoration-none" th:href="@{/}"><i class="bi bi-mortarboard-fill"></i> EduSphere</a>
+
+    <nav class="sidebar-nav">
+        <div class="d-flex flex-column gap-1" sec:authorize="hasRole('STUDENT')">
+            <a class="sidebar-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/student/dashboard}"><i class="bi bi-house-door"></i> Дашборд</a>
+            <a class="sidebar-link" th:classappend="${active == 'my-courses'} ? 'active'" th:href="@{/student/courses}"><i class="bi bi-journal-bookmark"></i> Мои курсы</a>
+            <a class="sidebar-link" th:classappend="${active == 'assignments'} ? 'active'" th:href="@{/student/assignments}"><i class="bi bi-card-checklist"></i> Задания</a>
+            <a class="sidebar-link" th:href="@{/courses}"><i class="bi bi-grid"></i> Каталог курсов</a>
+        </div>
+        <div class="d-flex flex-column gap-1" sec:authorize="hasRole('TEACHER')">
+            <a class="sidebar-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/teacher/dashboard}"><i class="bi bi-house-door"></i> Дашборд</a>
+            <a class="sidebar-link" th:classappend="${active == 'new-course'} ? 'active'" th:href="@{/teacher/courses/new}"><i class="bi bi-plus-circle"></i> Создать курс</a>
+            <a class="sidebar-link" th:href="@{/courses}"><i class="bi bi-grid"></i> Каталог курсов</a>
+        </div>
+        <div class="d-flex flex-column gap-1" sec:authorize="hasRole('ADMIN')">
+            <a class="sidebar-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2"></i> Панель</a>
+            <a class="sidebar-link" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}"><i class="bi bi-people"></i> Пользователи</a>
+            <a class="sidebar-link" th:classappend="${active == 'courses'} ? 'active'" th:href="@{/admin/courses}"><i class="bi bi-journal-text"></i> Курсы</a>
+            <a class="sidebar-link" th:href="@{/courses}"><i class="bi bi-grid"></i> Каталог курсов</a>
+        </div>
+        <a class="sidebar-link" th:classappend="${active == 'profile'} ? 'active'" th:href="@{/profile}"><i class="bi bi-person-gear"></i> Профиль</a>
+    </nav>
+
+    <div class="sidebar-user">
+        <div class="fw-semibold" sec:authentication="principal.fullName">Пользователь</div>
+        <div class="small opacity-75" sec:authentication="principal.role.displayName">Роль</div>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-logout"><i class="bi bi-box-arrow-right"></i> Выйти</button>
+    </form>
+</aside>
+</body>
+</html>

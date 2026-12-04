@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head(${view.lesson.title})}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-4">
+    <div th:replace="~{fragments/header :: alerts}"></div>
+
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/courses}">Каталог</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/courses/{id}(id=${view.course.id})}" th:text="${view.course.title}">Курс</a></li>
+        <li class="breadcrumb-item active" th:text="${view.lesson.title}">Урок</li>
+    </ol></nav>
+
+    <div class="row g-4">
+        <aside class="col-lg-4 order-lg-2">
+            <div class="card-soft p-3">
+                <h2 class="card-title px-2">Содержание курса</h2>
+                <div class="lesson-list">
+                    <a th:each="l, st : ${view.lessons}"
+                       th:href="@{/courses/{c}/lessons/{l}(c=${view.course.id}, l=${l.id})}"
+                       th:classappend="${l.id == view.lesson.id} ? 'active'">
+                        <i class="bi" th:classappend="${view.completedLessonIds.contains(l.id)} ? 'bi-check-circle-fill text-success' : 'bi-circle'"></i>
+                        <span th:text="${st.count} + '. ' + ${l.title}">Урок</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <article class="col-lg-8 order-lg-1">
+            <div class="card-soft p-4">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <h1 class="h3 page-title mb-0" th:text="${view.lesson.title}">Название урока</h1>
+                    <span class="badge bg-success" th:if="${view.completed}"><i class="bi bi-check2"></i> Завершён</span>
+                </div>
+                <!-- th:text экранирует HTML — пользовательский контент выводится безопасно -->
+                <div class="lesson-content" th:text="${view.lesson.content}">Текст урока</div>
+
+                <hr class="my-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <a class="btn btn-outline-primary" th:if="${view.previous != null}" th:href="@{/courses/{c}/lessons/{l}(c=${view.course.id}, l=${view.previous.id})}"><i class="bi bi-arrow-left"></i> Предыдущий</a>
+                    <span th:if="${view.previous == null}"></span>
+
+                    <form th:if="${view.student and !view.completed}" th:action="@{/courses/{c}/lessons/{l}/complete(c=${view.course.id}, l=${view.lesson.id})}" method="post">
+                        <button class="btn btn-success" type="submit"><i class="bi bi-check2-circle"></i> Отметить как завершённый</button>
+                    </form>
+
+                    <a class="btn btn-primary" th:if="${view.next != null}" th:href="@{/courses/{c}/lessons/{l}(c=${view.course.id}, l=${view.next.id})}">Следующий <i class="bi bi-arrow-right"></i></a>
+                    <a class="btn btn-primary" th:if="${view.next == null}" th:href="@{/courses/{id}/assignments(id=${view.course.id})}">К заданиям <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

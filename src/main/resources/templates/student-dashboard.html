@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Дашборд студента')}"></head>
+<body class="app-body">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></aside>
+    <main class="app-main">
+        <div class="app-top">
+            <div>
+                <h1 class="page-title h2 mb-1">Добро пожаловать, <span th:text="${dash.user.firstName}">Имя</span>! 👋</h1>
+                <p class="text-muted mb-0">Продолжайте своё обучение сегодня.</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/courses}"><i class="bi bi-grid"></i> Каталог курсов</a>
+        </div>
+        <div th:replace="~{fragments/header :: alerts}"></div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3"><div class="card-soft stat-card"><div class="stat-icon stat-blue"><i class="bi bi-journal-bookmark"></i></div><div class="stat-value" th:text="${#lists.size(dash.courses)}">0</div><div class="text-muted small">Записано курсов</div></div></div>
+            <div class="col-6 col-xl-3"><div class="card-soft stat-card"><div class="stat-icon stat-green"><i class="bi bi-check-circle"></i></div><div class="stat-value" th:text="${dash.completedLessons}">0</div><div class="text-muted small">Завершено уроков</div></div></div>
+            <div class="col-6 col-xl-3"><div class="card-soft stat-card"><div class="stat-icon stat-purple"><i class="bi bi-send-check"></i></div><div class="stat-value" th:text="${dash.submittedCount}">0</div><div class="text-muted small">Сдано работ</div></div></div>
+            <div class="col-6 col-xl-3"><div class="card-soft stat-card"><div class="stat-icon stat-orange"><i class="bi bi-trophy"></i></div><div class="stat-value" th:text="${dash.gradedCount}">0</div><div class="text-muted small">Получено оценок</div></div></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-xl-8">
+                <div class="card-soft p-4 mb-4">
+                    <h2 class="card-title">Мой прогресс</h2>
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span><span th:text="${dash.completedLessons}">0</span> из <span th:text="${dash.totalLessons}">0</span> уроков пройдено</span>
+                        <span class="fw-bold text-primary" th:text="${dash.overallPercent} + '%'">0%</span>
+                    </div>
+                    <div class="progress" style="height:12px"><div class="progress-bar" th:style="'width:' + ${dash.overallPercent} + '%'"></div></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Мои курсы</h2>
+                    <a th:href="@{/student/courses}">Все курсы</a>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6" th:each="e : ${dash.courses}">
+                        <div th:replace="~{fragments/course-card :: enrolled(${e})}"></div>
+                    </div>
+                </div>
+                <div class="card-soft p-4 text-center text-muted" th:if="${#lists.isEmpty(dash.courses)}">
+                    Вы пока не записаны ни на один курс. <a th:href="@{/courses}">Перейти в каталог</a>
+                </div>
+            </div>
+
+            <div class="col-xl-4">
+                <div class="card-soft p-4 mb-4">
+                    <h2 class="card-title">Мои данные</h2>
+                    <div class="mb-2"><div class="small text-muted">Имя</div><div class="fw-semibold" th:text="${dash.user.fullName}">Имя Фамилия</div></div>
+                    <div><div class="small text-muted">Email</div><div class="fw-semibold" th:text="${dash.user.email}">email</div></div>
+                </div>
+                <div class="card-soft p-4">
+                    <div class="d-flex justify-content-between align-items-center"><h2 class="card-title mb-0">Последние работы</h2><a href="/student/assignments" th:href="@{/student/assignments}">Все</a></div>
+                    <ul class="list-unstyled mt-3 mb-0">
+                        <li class="d-flex justify-content-between align-items-start gap-2 py-2 border-bottom" th:each="s : ${dash.recentSubmissions}">
+                            <div>
+                                <a class="fw-semibold" th:href="@{/assignments/{id}(id=${s.assignment.id})}" th:text="${s.assignment.title}">Задание</a>
+                                <div class="small text-muted" th:text="${s.assignment.course.title}">Курс</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge" th:classappend="${s.status.badgeClass}" th:text="${s.status.displayName}">Статус</span>
+                                <div class="small fw-semibold mt-1" th:if="${s.score != null}"><span th:text="${s.score}">0</span> / <span th:text="${s.assignment.maxScore}">100</span></div>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="text-muted small mt-3" th:if="${#lists.isEmpty(dash.recentSubmissions)}">Вы ещё не отправляли работы.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

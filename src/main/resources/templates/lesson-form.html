@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head(${pageTitle})}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-4" style="max-width:900px">
+    <div th:replace="~{fragments/header :: alerts}"></div>
+    <h1 class="page-title h2 mb-4" th:text="${pageTitle}">Урок</h1>
+    <form class="card-soft p-4" th:action="@{${formAction}}" th:object="${lessonForm}" method="post" novalidate>
+        <div class="mb-3">
+            <label class="form-label" for="title">Название урока</label>
+            <input class="form-control" th:field="*{title}" th:errorclass="is-invalid" maxlength="150">
+            <div class="invalid-feedback" th:errors="*{title}"></div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" for="content">Содержание (текст)</label>
+            <textarea class="form-control" rows="14" th:field="*{content}" th:errorclass="is-invalid" maxlength="15000" data-counter="contentCounter"></textarea>
+            <div class="d-flex justify-content-between"><div class="invalid-feedback d-block" th:errors="*{content}"></div><small class="text-muted ms-auto" id="contentCounter"></small></div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Сохранить</button>
+            <a class="btn btn-outline-secondary" th:href="@{/courses/{id}(id=${courseId})}">Отмена</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

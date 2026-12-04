@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Каталог курсов')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-4">
+    <div th:replace="~{fragments/header :: alerts}"></div>
+    <h1 class="page-title h2 mb-4">Каталог курсов</h1>
+
+    <form class="card-soft p-3 mb-4" th:action="@{/courses}" method="get">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Поиск по названию курса">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="category">
+                    <option value="">Все категории</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}" th:selected="${cat == category}"></option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Найти</button></div>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4" th:each="c : ${courses}">
+            <div th:replace="~{fragments/course-card :: card(${c})}"></div>
+        </div>
+    </div>
+    <div class="card-soft p-5 text-center text-muted" th:if="${#lists.isEmpty(courses)}">
+        <i class="bi bi-search fs-1"></i>
+        <p class="mb-0 mt-2">По вашему запросу курсов не найдено.</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

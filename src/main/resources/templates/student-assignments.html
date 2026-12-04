@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Мои задания')}"></head>
+<body class="app-body">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar('assignments')}"></aside>
+    <main class="app-main">
+        <div class="app-top"><h1 class="page-title h2 mb-0">Мои задания</h1></div>
+        <div th:replace="~{fragments/header :: alerts}"></div>
+        <div class="card-soft table-card">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Задание</th><th>Курс</th><th>Срок</th><th>Статус</th><th>Оценка</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td class="fw-semibold" th:text="${r.assignment.title}">Задание</td>
+                        <td th:text="${r.assignment.course.title}">Курс</td>
+                        <td>
+                            <span th:if="${r.assignment.deadline == null}" class="text-muted">—</span>
+                            <span th:if="${r.assignment.deadline != null}" th:classappend="${r.assignment.overdue and r.status.name() == 'NOT_SUBMITTED'} ? 'text-danger'" th:text="${#temporals.format(r.assignment.deadline, 'dd.MM.yyyy HH:mm')}"></span>
+                        </td>
+                        <td><span class="badge" th:classappend="${r.status.badgeClass}" th:text="${r.status.displayName}">Статус</span></td>
+                        <td><span th:if="${r.submission != null and r.submission.score != null}"><span th:text="${r.submission.score}">0</span> / <span th:text="${r.assignment.maxScore}">100</span></span>
+                            <span th:unless="${r.submission != null and r.submission.score != null}" class="text-muted">—</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/assignments/{id}(id=${r.assignment.id})}">Открыть</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-4 text-center text-muted" th:if="${#lists.isEmpty(rows)}">Заданий пока нет — запишитесь на курс.</div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

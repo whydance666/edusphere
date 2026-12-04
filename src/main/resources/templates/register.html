@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Регистрация')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container">
+    <div class="auth-wrap">
+        <div class="card-soft auth-card">
+            <h1 class="h3 page-title text-center mb-1">Регистрация</h1>
+            <p class="text-muted text-center mb-4">Создайте аккаунт студента</p>
+            <form th:action="@{/register}" th:object="${registerForm}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="firstName">Имя</label>
+                        <input class="form-control" th:field="*{firstName}" th:errorclass="is-invalid" maxlength="60">
+                        <div class="invalid-feedback" th:errors="*{firstName}"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="lastName">Фамилия</label>
+                        <input class="form-control" th:field="*{lastName}" th:errorclass="is-invalid" maxlength="60">
+                        <div class="invalid-feedback" th:errors="*{lastName}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid" maxlength="120">
+                        <div class="invalid-feedback" th:errors="*{email}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="password">Пароль</label>
+                        <input class="form-control" type="password" th:field="*{password}" th:errorclass="is-invalid" maxlength="72">
+                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                        <div class="form-text">Не менее 8 символов, буквы и цифры.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="confirmPassword">Повторите пароль</label>
+                        <input class="form-control" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid" maxlength="72">
+                        <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                    </div>
+                </div>
+                <button class="btn btn-primary w-100 btn-lg mt-4" type="submit">Создать аккаунт</button>
+            </form>
+            <p class="text-center text-muted mt-4 mb-0">Уже есть аккаунт? <a th:href="@{/login}">Войти</a></p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

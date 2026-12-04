@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head(${details.course.title})}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-4">
+    <div th:replace="~{fragments/header :: alerts}"></div>
+
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/courses}">Каталог</a></li>
+        <li class="breadcrumb-item active" th:text="${details.course.title}">Курс</li>
+    </ol></nav>
+
+    <div class="card-soft overflow-hidden mb-4">
+        <div class="course-cover" th:classappend="'cover-' + ${details.course.id % 5}" style="height:150px">
+            <span class="chip" th:text="${details.course.category}">Категория</span>
+            <i class="bi bi-journal-code"></i>
+        </div>
+        <div class="p-4">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <h1 class="page-title h2 mb-1" th:text="${details.course.title}">Название курса</h1>
+                <span class="badge bg-warning text-dark align-self-start" th:unless="${details.course.published}">Черновик</span>
+                <span class="badge bg-success align-self-start" th:if="${details.course.published}">Опубликован</span>
+            </div>
+            <div class="text-muted small d-flex flex-wrap gap-3">
+                <span><i class="bi bi-person-circle"></i> <span th:text="${details.course.teacher.fullName}">Преподаватель</span></span>
+                <span><i class="bi bi-calendar3"></i> <span th:text="${#temporals.format(details.course.createdAt, 'dd.MM.yyyy')}">01.01.2026</span></span>
+                <span><i class="bi bi-people"></i> <span th:text="${details.studentCount}">0</span> студентов</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-soft p-4 mb-4">
+                <h2 class="card-title mb-3">О курсе</h2>
+                <p class="pre-text mb-0" th:text="${details.course.description}">Описание</p>
+            </div>
+
+            <!-- Уроки -->
+            <div class="card-soft p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="card-title mb-0">Уроки (<span th:text="${#lists.size(details.lessons)}">0</span>)</h2>
+                    <a class="btn btn-sm btn-primary" th:if="${details.owner}" th:href="@{/teacher/courses/{id}/lessons/new(id=${details.course.id})}"><i class="bi bi-plus-lg"></i> Добавить урок</a>
+                </div>
+                <div class="text-muted" th:if="${#lists.isEmpty(details.lessons)}">В курсе пока нет уроков.</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex align-items-center gap-3 px-0" th:each="l, st : ${details.lessons}">
+                        <span class="badge rounded-pill bg-light text-primary border" th:text="${st.count}">1</span>
+                        <div class="flex-grow-1">
+                            <a th:if="${details.canViewMaterials}" th:href="@{/courses/{c}/lessons/{l}(c=${details.course.id}, l=${l.id})}" class="fw-semibold" th:text="${l.title}">Урок</a>
+                            <span th:unless="${details.canViewMaterials}" th:text="${l.title}">Урок</span>
+                        </div>
+                        <i class="bi bi-check-circle-fill text-success" title="Завершён" th:if="${details.completedLessonIds.contains(l.id)}"></i>
+                        <i class="bi bi-lock text-muted" th:unless="${details.canViewMaterials}" title="Доступно после записи"></i>
+                        <!-- Управление уроком (только владелец курса) -->
+                        <div class="d-flex gap-1" th:if="${details.owner}">
+                            <form th:action="@{/teacher/lessons/{id}/move(id=${l.id})}" method="post">
+                                <input type="hidden" name="direction" value="up">
+                                <button class="btn btn-sm btn-outline-secondary" th:disabled="${st.first}" title="Выше"><i class="bi bi-arrow-up"></i></button>
+                            </form>
+                            <form th:action="@{/teacher/lessons/{id}/move(id=${l.id})}" method="post">
+                                <input type="hidden" name="direction" value="down">
+                                <button class="btn btn-sm btn-outline-secondary" th:disabled="${st.last}" title="Ниже"><i class="bi bi-arrow-down"></i></button>
+                            </form>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/teacher/lessons/{id}/edit(id=${l.id})}" title="Редактировать"><i class="bi bi-pencil"></i></a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Задания -->
+            <div class="card-soft p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="card-title mb-0">Домашние задания (<span th:text="${#lists.size(details.assignments)}">0</span>)</h2>
+                    <a class="btn btn-sm btn-primary" th:if="${details.owner}" th:href="@{/teacher/courses/{id}/assignments/new(id=${details.course.id})}"><i class="bi bi-plus-lg"></i> Создать задание</a>
+                </div>
+                <div class="text-muted" th:if="${#lists.isEmpty(details.assignments)}">Заданий пока нет.</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between gap-2 px-0" th:each="a : ${details.assignments}">
+                        <div>
+                            <a th:if="${details.canViewMaterials}" th:href="@{/assignments/{id}(id=${a.id})}" class="fw-semibold" th:text="${a.title}">Задание</a>
+                            <span th:unless="${details.canViewMaterials}" th:text="${a.title}">Задание</span>
+                            <div class="small text-muted" th:if="${a.deadline != null}">Срок: <span th:text="${#temporals.format(a.deadline, 'dd.MM.yyyy HH:mm')}"></span></div>
+                        </div>
+                        <span class="badge bg-light text-primary border align-self-center">макс. <span th:text="${a.maxScore}">100</span></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-soft p-4 mb-4">
+                <!-- Гость -->
+                <div sec:authorize="isAnonymous()">
+                    <p class="text-muted">Войдите или зарегистрируйтесь, чтобы записаться на курс.</p>
+                    <a class="btn btn-primary w-100 mb-2" th:href="@{/login}">Войти</a>
+                    <a class="btn btn-outline-primary w-100" th:href="@{/register}">Регистрация</a>
+                </div>
+
+                <!-- Студент -->
+                <div th:if="${details.student}">
+                    <div th:if="${details.enrolled}">
+                        <div class="d-flex justify-content-between small text-muted mb-1"><span>Ваш прогресс</span><span class="fw-semibold" th:text="${details.progressPercent} + '%'">0%</span></div>
+                        <div class="progress mb-3"><div class="progress-bar" th:style="'width:' + ${details.progressPercent} + '%'"></div></div>
+                        <a class="btn btn-primary w-100 mb-2" th:if="${details.nextLessonId != null}" th:href="@{/courses/{c}/lessons/{l}(c=${details.course.id}, l=${details.nextLessonId})}"><i class="bi bi-play-circle"></i> Продолжить обучение</a>
+                        <a class="btn btn-outline-primary w-100" th:href="@{/courses/{id}/assignments(id=${details.course.id})}"><i class="bi bi-card-checklist"></i> Задания курса</a>
+                    </div>
+                    <form th:unless="${details.enrolled}" th:action="@{/courses/{id}/enroll(id=${details.course.id})}" method="post">
+                        <p class="text-muted" th:unless="${details.course.published}">Курс ещё не опубликован.</p>
+                        <button class="btn btn-primary w-100 btn-lg" type="submit" th:if="${details.course.published}"><i class="bi bi-box-arrow-in-right"></i> Записаться на курс</button>
+                    </form>
+                </div>
+
+                <!-- Преподаватель-владелец -->
+                <div th:if="${details.owner}">
+                    <h2 class="card-title mb-3">Управление курсом</h2>
+                    <div class="d-grid gap-2">
+                        <a class="btn btn-outline-primary" th:href="@{/teacher/courses/{id}/edit(id=${details.course.id})}"><i class="bi bi-pencil"></i> Редактировать</a>
+                        <a class="btn btn-outline-primary" th:href="@{/teacher/courses/{id}/students(id=${details.course.id})}"><i class="bi bi-people"></i> Студенты</a>
+                        <a class="btn btn-outline-primary" th:href="@{/courses/{id}/assignments(id=${details.course.id})}"><i class="bi bi-card-checklist"></i> Задания и работы</a>
+                        <form th:unless="${details.course.published}" th:action="@{/teacher/courses/{id}/publish(id=${details.course.id})}" method="post">
+                            <button class="btn btn-success w-100" type="submit"><i class="bi bi-cloud-upload"></i> Опубликовать</button>
+                        </form>
+                        <form th:if="${details.course.published}" th:action="@{/teacher/courses/{id}/unpublish(id=${details.course.id})}" method="post" data-confirm="Снять курс с публикации?">
+                            <button class="btn btn-warning w-100" type="submit"><i class="bi bi-cloud-slash"></i> Снять с публикации</button>
+                        </form>
+                        <form th:unless="${details.course.published}" th:action="@{/teacher/courses/{id}/delete(id=${details.course.id})}" method="post" data-confirm="Удалить курс без возможности восстановления?">
+                            <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-trash"></i> Удалить курс</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Администратор -->
+                <div th:if="${details.admin}">
+                    <h2 class="card-title mb-3">Администрирование</h2>
+                    <form th:action="@{/admin/courses/{id}/delete(id=${details.course.id})}" method="post" data-confirm="Удалить курс вместе с уроками, заданиями и работами студентов?">
+                        <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-trash"></i> Удалить курс</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

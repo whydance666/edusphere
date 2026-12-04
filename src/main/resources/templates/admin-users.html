@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Пользователи')}"></head>
+<body class="app-body">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar('users')}"></aside>
+    <main class="app-main">
+        <div class="app-top">
+            <h1 class="page-title h2 mb-0">Пользователи</h1>
+            <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#createUser"><i class="bi bi-person-plus"></i> Создать пользователя</button>
+        </div>
+        <div th:replace="~{fragments/header :: alerts}"></div>
+
+        <div id="createUser" class="collapse mb-4" th:classappend="${showCreateForm} ? 'show'">
+            <form class="card-soft p-4" th:action="@{/admin/users}" th:object="${userForm}" method="post" novalidate>
+                <h2 class="card-title">Новый пользователь</h2>
+                <div class="row g-3">
+                    <div class="col-md-3"><label class="form-label">Имя</label><input class="form-control" th:field="*{firstName}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{firstName}"></div></div>
+                    <div class="col-md-3"><label class="form-label">Фамилия</label><input class="form-control" th:field="*{lastName}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{lastName}"></div></div>
+                    <div class="col-md-3"><label class="form-label">Email</label><input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{email}"></div></div>
+                    <div class="col-md-3"><label class="form-label">Пароль</label><input class="form-control" type="password" th:field="*{password}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{password}"></div></div>
+                    <div class="col-md-3">
+                        <label class="form-label">Роль</label>
+                        <select class="form-select" th:field="*{role}">
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}"></option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary mt-3" type="submit">Создать</button>
+            </form>
+        </div>
+
+        <form class="card-soft p-3 mb-4" th:action="@{/admin/users}" method="get">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Поиск по имени, фамилии или email">
+                <button class="btn btn-primary" type="submit">Найти</button>
+            </div>
+        </form>
+
+        <div class="card-soft table-card">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Пользователь</th><th>Email</th><th>Роль</th><th>Статус</th><th>Регистрация</th><th class="text-end">Действия</th></tr></thead>
+                    <tbody>
+                    <tr th:each="u : ${users}">
+                        <td class="fw-semibold" th:text="${u.fullName}">Имя</td>
+                        <td th:text="${u.email}">email</td>
+                        <td>
+                            <form class="d-flex gap-1" th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post">
+                                <select class="form-select form-select-sm" name="role" style="min-width:150px">
+                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}" th:selected="${r == u.role}"></option>
+                                </select>
+                                <button class="btn btn-sm btn-outline-primary" type="submit" title="Сохранить роль"><i class="bi bi-check2"></i></button>
+                            </form>
+                        </td>
+                        <td><span class="badge bg-success" th:if="${u.enabled}">Активен</span><span class="badge bg-danger" th:unless="${u.enabled}">Заблокирован</span></td>
+                        <td th:text="${#temporals.format(u.createdAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                        <td class="text-end">
+                            <form th:if="${u.enabled}" th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post" data-confirm="Заблокировать пользователя?">
+                                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-slash-circle"></i> Блок</button>
+                            </form>
+                            <form th:unless="${u.enabled}" th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-unlock"></i> Разблок</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-4 text-center text-muted" th:if="${#lists.isEmpty(users)}">Пользователи не найдены.</div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

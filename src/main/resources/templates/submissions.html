@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Работы студентов')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-4">
+    <div th:replace="~{fragments/header :: alerts}"></div>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/courses/{id}/assignments(id=${view.assignment.course.id})}" th:text="${view.assignment.course.title}">Курс</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/assignments/{id}(id=${view.assignment.id})}" th:text="${view.assignment.title}">Задание</a></li>
+        <li class="breadcrumb-item active">Работы</li>
+    </ol></nav>
+    <h1 class="page-title h3 mb-4">Работы студентов: <span th:text="${view.assignment.title}">Задание</span></h1>
+
+    <div class="card-soft table-card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Студент</th><th>Сдано</th><th>Статус</th><th>Оценка</th><th class="text-end">Действия</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${view.submissions}">
+                    <td><div class="fw-semibold" th:text="${s.student.fullName}">Студент</div><div class="small text-muted" th:text="${s.student.email}">email</div></td>
+                    <td th:text="${#temporals.format(s.submittedAt, 'dd.MM.yyyy HH:mm')}">—</td>
+                    <td>
+                        <span class="badge" th:classappend="${s.status.badgeClass}" th:text="${s.returnedForRevision} ? 'На доработке' : ${s.status.displayName}">Статус</span>
+                    </td>
+                    <td>
+                        <span th:if="${s.score != null}"><span th:text="${s.score}">0</span> / <span th:text="${view.assignment.maxScore}">100</span></span>
+                        <span class="text-muted" th:if="${s.score == null}">—</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <form class="d-inline" th:if="${s.status.name() == 'SUBMITTED'}" th:action="@{/teacher/submissions/{id}/start-review(id=${s.id})}" method="post">
+                            <button class="btn btn-sm btn-outline-warning" type="submit">Взять на проверку</button>
+                        </form>
+                        <a class="btn btn-sm btn-primary" th:unless="${s.status.name() == 'NOT_SUBMITTED'}" th:href="@{/teacher/submissions/{id}/review(id=${s.id})}">Проверить</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="p-4 text-center text-muted" th:if="${#lists.isEmpty(view.submissions)}">Студенты пока не отправили работ.</div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head(${details.assignment.title})}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-4">
+    <div th:replace="~{fragments/header :: alerts}"></div>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/courses/{id}(id=${details.assignment.course.id})}" th:text="${details.assignment.course.title}">Курс</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/courses/{id}/assignments(id=${details.assignment.course.id})}">Задания</a></li>
+        <li class="breadcrumb-item active" th:text="${details.assignment.title}">Задание</li>
+    </ol></nav>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card-soft p-4">
+                <h1 class="page-title h3" th:text="${details.assignment.title}">Задание</h1>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-light text-primary border">Максимум: <span th:text="${details.assignment.maxScore}">100</span></span>
+                    <span class="badge bg-light text-dark border" th:if="${details.assignment.deadline != null}">Срок: <span th:text="${#temporals.format(details.assignment.deadline, 'dd.MM.yyyy HH:mm')}"></span></span>
+                    <span class="badge bg-danger" th:if="${details.assignment.overdue}">Срок истёк</span>
+                </div>
+                <p class="pre-text mb-0" th:text="${details.assignment.description}">Описание</p>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <!-- Студент -->
+            <div class="card-soft p-4" th:if="${details.student}">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="card-title mb-0">Моя работа</h2>
+                    <span class="badge" th:classappend="${details.status.badgeClass}" th:text="${details.status.displayName}">Статус</span>
+                </div>
+
+                <div class="alert alert-warning" th:if="${details.submission != null and details.submission.returnedForRevision}">
+                    <strong>Возвращено на доработку.</strong>
+                    <div class="pre-text mt-1" th:text="${details.submission.teacherComment}"></div>
+                </div>
+
+                <div th:if="${details.submission != null and details.submission.score != null}" class="mb-3">
+                    <div class="fs-3 fw-bold text-primary"><span th:text="${details.submission.score}">0</span> / <span th:text="${details.assignment.maxScore}">100</span></div>
+                    <div class="answer-box mt-2" th:if="${details.submission.teacherComment != null}">
+                        <div class="small text-muted mb-1">Комментарий преподавателя</div>
+                        <div class="pre-text" th:text="${details.submission.teacherComment}"></div>
+                    </div>
+                </div>
+
+                <form th:if="${details.canSubmit}" th:action="@{/assignments/{id}/submit(id=${details.assignment.id})}" method="post">
+                    <label class="form-label" for="answer">Ваш ответ</label>
+                    <textarea class="form-control mb-1" id="answer" name="answer" rows="8" maxlength="10000" required data-counter="answerCounter"
+                              th:text="${details.submission != null ? details.submission.answer : ''}"></textarea>
+                    <div class="text-end"><small class="text-muted" id="answerCounter"></small></div>
+                    <button class="btn btn-primary w-100 mt-2" type="submit"><i class="bi bi-send"></i>
+                        <span th:text="${details.submission != null and details.submission.answer != null} ? 'Сохранить изменения' : 'Отправить работу'">Отправить</span></button>
+                    <div class="form-text">Ответ можно редактировать, пока преподаватель не начал проверку.</div>
+                </form>
+
+                <div th:unless="${details.canSubmit}">
+                    <div class="small text-muted mb-1">Отправленный ответ</div>
+                    <div class="answer-box pre-text" th:text="${details.submission.answer}"></div>
+                    <div class="form-text mt-2">Работа уже проверяется или оценена — изменить её нельзя.</div>
+                </div>
+            </div>
+
+            <!-- Преподаватель -->
+            <div class="card-soft p-4" th:if="${details.owner}">
+                <h2 class="card-title">Проверка работ</h2>
+                <p class="text-muted">Сдано работ: <strong th:text="${details.submissionCount}">0</strong></p>
+                <a class="btn btn-primary w-100" th:href="@{/teacher/assignments/{id}/submissions(id=${details.assignment.id})}"><i class="bi bi-list-check"></i> Открыть работы студентов</a>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

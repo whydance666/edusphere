@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Вход')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container">
+    <div class="auth-wrap">
+        <div class="card-soft auth-card">
+            <h1 class="h3 page-title text-center mb-1">Вход в EduSphere</h1>
+            <p class="text-muted text-center mb-4">Введите email и пароль</p>
+            <div th:replace="~{fragments/header :: alerts}"></div>
+            <div class="alert alert-danger" th:if="${param.error}">Неверный email или пароль, либо учётная запись заблокирована.</div>
+            <div class="alert alert-success" th:if="${param.logout}">Вы вышли из аккаунта.</div>
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" type="email" id="email" name="email" required autofocus placeholder="name@example.com">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Пароль</label>
+                    <input class="form-control" type="password" id="password" name="password" required>
+                </div>
+                <button class="btn btn-primary w-100 btn-lg" type="submit">Войти</button>
+            </form>
+            <p class="text-center text-muted mt-4 mb-0">Нет аккаунта? <a th:href="@{/register}">Зарегистрироваться</a></p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

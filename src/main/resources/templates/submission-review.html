@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Проверка работы')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="content container py-4">
+    <div th:replace="~{fragments/header :: alerts}"></div>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a th:href="@{/teacher/assignments/{id}/submissions(id=${submission.assignment.id})}" th:text="${submission.assignment.title}">Задание</a></li>
+        <li class="breadcrumb-item active">Проверка</li>
+    </ol></nav>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card-soft p-4 mb-4">
+                <h1 class="h4 page-title" th:text="${submission.assignment.title}">Задание</h1>
+                <p class="text-muted pre-text" th:text="${submission.assignment.description}">Описание</p>
+                <span class="badge bg-light text-primary border">Максимальная оценка: <span th:text="${submission.assignment.maxScore}">100</span></span>
+            </div>
+            <div class="card-soft p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="card-title mb-0">Ответ студента</h2>
+                    <span class="badge" th:classappend="${submission.status.badgeClass}" th:text="${submission.status.displayName}">Статус</span>
+                </div>
+                <div class="small text-muted mb-2"><i class="bi bi-person-circle"></i> <span th:text="${submission.student.fullName}">Студент</span></div>
+                <div class="answer-box pre-text" th:text="${submission.answer}">Ответ</div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <form class="card-soft p-4 mb-4" th:action="@{/teacher/submissions/{id}/review(id=${submission.id})}" th:object="${reviewForm}" method="post" novalidate>
+                <h2 class="card-title">Оценка</h2>
+                <div class="mb-3">
+                    <label class="form-label" for="strategy">Режим проверки</label>
+                    <select class="form-select" th:field="*{strategy}">
+                        <option th:each="s : ${strategies}" th:value="${s.code}" th:text="${s.title}"></option>
+                    </select>
+                    <div class="form-text" th:each="s : ${strategies}" th:text="${s.title} + ': ' + ${s.description}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="score">Оценка (0 – <span th:text="${submission.assignment.maxScore}">100</span>)</label>
+                    <input class="form-control" type="number" min="0" th:max="${submission.assignment.maxScore}" th:field="*{score}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{score}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="comment">Комментарий</label>
+                    <textarea class="form-control" rows="5" th:field="*{comment}" th:errorclass="is-invalid" maxlength="2000"></textarea>
+                    <div class="invalid-feedback" th:errors="*{comment}"></div>
+                </div>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle"></i> Выставить оценку</button>
+            </form>
+
+            <form class="card-soft p-4" th:action="@{/teacher/submissions/{id}/return(id=${submission.id})}" method="post" data-confirm="Вернуть работу студенту на доработку?">
+                <h2 class="card-title">Вернуть на доработку</h2>
+                <textarea class="form-control mb-3" name="comment" rows="3" maxlength="2000" required placeholder="Что нужно исправить?"></textarea>
+                <button class="btn btn-outline-warning" type="submit"><i class="bi bi-arrow-counterclockwise"></i> Вернуть студенту</button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>

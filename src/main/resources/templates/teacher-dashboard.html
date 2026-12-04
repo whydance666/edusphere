@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Кабинет преподавателя')}"></head>
+<body class="app-body">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></aside>
+    <main class="app-main">
+        <div class="app-top">
+            <div>
+                <h1 class="page-title h2 mb-1">Кабинет преподавателя</h1>
+                <p class="text-muted mb-0">Здравствуйте, <span th:text="${dash.teacher.firstName}">Имя</span>! Управляйте курсами и проверяйте работы.</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/teacher/courses/new}"><i class="bi bi-plus-lg"></i> Создать курс</a>
+        </div>
+        <div th:replace="~{fragments/header :: alerts}"></div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3"><div class="card-soft stat-card"><div class="stat-icon stat-blue"><i class="bi bi-journal-text"></i></div><div class="stat-value" th:text="${#lists.size(dash.courses)}">0</div><div class="text-muted small">Курсов</div></div></div>
+            <div class="col-6 col-xl-3"><div class="card-soft stat-card"><div class="stat-icon stat-green"><i class="bi bi-people"></i></div><div class="stat-value" th:text="${dash.totalEnrollments}">0</div><div class="text-muted small">Записей студентов</div></div></div>
+            <div class="col-6 col-xl-3"><div class="card-soft stat-card"><div class="stat-icon stat-purple"><i class="bi bi-card-checklist"></i></div><div class="stat-value" th:text="${dash.totalAssignments}">0</div><div class="text-muted small">Заданий</div></div></div>
+            <div class="col-6 col-xl-3"><div class="card-soft stat-card"><div class="stat-icon stat-orange"><i class="bi bi-hourglass-split"></i></div><div class="stat-value" th:text="${dash.pendingReviews}">0</div><div class="text-muted small">Ждут проверки</div></div></div>
+        </div>
+
+        <div class="card-soft table-card">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Курс</th><th>Статус</th><th>Уроки</th><th>Студенты</th><th>Задания</th><th>На проверке</th><th class="text-end">Действия</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${dash.courses}">
+                        <td><a class="fw-semibold" th:href="@{/courses/{id}(id=${c.id})}" th:text="${c.title}">Курс</a><div class="small text-muted" th:text="${c.category}">Категория</div></td>
+                        <td><span class="badge bg-success" th:if="${c.published}">Опубликован</span><span class="badge bg-warning text-dark" th:unless="${c.published}">Черновик</span></td>
+                        <td th:text="${c.lessonCount}">0</td>
+                        <td th:text="${c.studentCount}">0</td>
+                        <td th:text="${c.assignmentCount}">0</td>
+                        <td><span class="badge rounded-pill" th:classappend="${c.pendingCount > 0} ? 'bg-danger' : 'bg-secondary'" th:text="${c.pendingCount}">0</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-primary" th:href="@{/courses/{id}(id=${c.id})}">Управлять</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/teacher/courses/{id}/students(id=${c.id})}" title="Студенты"><i class="bi bi-people"></i></a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/courses/{id}/assignments(id=${c.id})}" title="Задания"><i class="bi bi-card-checklist"></i></a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-4 text-center text-muted" th:if="${#lists.isEmpty(dash.courses)}">У вас пока нет курсов. Создайте первый!</div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts}"></th:block>
+</body>
+</html>
